@@ -91,6 +91,10 @@ internal static class Program
                 foreach (var unityVersion in _unityReleases)
                 {
                     string tag = unityVersion.ToString();
+                    if (!string.IsNullOrEmpty(Config.UnityTargetVersion)
+                        && (tag != Config.UnityTargetVersion))
+                        continue;
+
                     Release? ghRel = FindGitHubRelease(tag);
                     if (ghRel == null)
                         continue;
@@ -109,14 +113,17 @@ internal static class Program
                     }
                 }
                 
-                Console.WriteLine("Pruning Tags without Releases...");
-                foreach (var tag in _githubTags)
+                if (string.IsNullOrEmpty(Config.UnityTargetVersion))
                 {
-                    string tagName = tag.Name;
-                    if (FindGitHubRelease(tagName) == null)
+                    Console.WriteLine("Pruning Tags without Releases...");
+                    foreach (var tag in _githubTags)
                     {
-                        Console.WriteLine(tagName);
-                        await GitHubAPI.DeleteTagAsync(tagName);
+                        string tagName = tag.Name;
+                        if (FindGitHubRelease(tagName) == null)
+                        {
+                            Console.WriteLine(tagName);
+                            await GitHubAPI.DeleteTagAsync(tagName);
+                        }
                     }
                 }
             }
@@ -203,7 +210,7 @@ internal static class Program
             if (Config.GitHubUploadPackages)
             {
                 if ((githubLatest == null)
-                    || (githubLatest.Value.SemVer.ComparePrecedenceTo(githubLatest.Value.SemVer) <= 0))
+                    || (unityVersion.SemVer.ComparePrecedenceTo(githubLatest.Value.SemVer) >= 0))
                 {
                     githubLatest = unityVersion;
                     await GitHubAPI.SetReleaseType(githubRelease!, eReleaseType.Latest);

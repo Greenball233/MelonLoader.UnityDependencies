@@ -4,6 +4,10 @@ on:
       UPDATE_EXISTING:
         required: true
         type: boolean
+      UNITY_TARGET_VERSION:
+        required: false
+        type: string
+        default: ''
 
 jobs:
   fetchdeps:
@@ -32,3 +36,4 @@ jobs:
           GitHubRepoBranch: main
           GitHubUploadPackages: true
           GitHubUpdateExistingReleases: ${{ inputs.UPDATE_EXISTING }}
+          UnityTargetVersion: ${{ inputs.UNITY_TARGET_VERSION }}
